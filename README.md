@@ -10,7 +10,7 @@ Docker Engine이 설치되어 있고, 설치할 사용자로 `docker info`가 �
 curl -fsSL https://raw.githubusercontent.com/pineple/minetogether-agent/main/install.sh | sh
 ```
 
-설치 중 Minecraft EULA 동의와 대시보드에서 발급한 기기 등록 코드를 입력합니다. 게임 주소는 기기의 LAN 주소를 자동으로 감지합니다. Agent를 처음 실행하면 선택 설정 파일 `${XDG_CONFIG_HOME:-~/.config}/minetogether/.env`가 만들어집니다.
+설치 중 Minecraft EULA 동의와 대시보드에서 발급한 기기 등록 코드를 입력합니다. 게임 주소는 기기의 LAN 주소를 자동으로 감지합니다. Agent를 처음 실행하면 선택 설정 파일이 만들어집니다.
 
 위 설치 명령은 Linux amd64의 systemd 사용자 서비스에 적용됩니다. 설치 후 대시보드에서 기기 연결 상태를 확인할 수 있습니다.
 
@@ -60,6 +60,17 @@ nano "${XDG_CONFIG_HOME:-$HOME/.config}/minetogether/.env"
 systemctl --user restart minetogether-agent
 ```
 
+## macOS 네이티브 실행
+
+개인 Agent는 기본적으로 Minecraft 서버를 Docker로 실행합니다. macOS에서는 Docker 대신 호스트 프로세스로 실행하도록 선택할 수 있습니다. `~/Library/Application Support/minetogether/.env`에 아래 설정을 추가한 뒤 Agent를 재시작하세요. 이 설정은 Linux와 Windows에서는 지원되지 않습니다.
+
+```sh
+mkdir -p "$HOME/Library/Application Support/minetogether"
+printf 'NODE_AGENT_RUNTIME=native\n' >> "$HOME/Library/Application Support/minetogether/.env"
+```
+
+설정을 생략하면 Docker를 사용합니다. 네이티브 모드는 Minecraft 서버 프로세스가 현재 로그인한 사용자 권한으로 직접 실행됩니다.
+
 외부 접속용 주소는 `MINECRAFT_PUBLIC_HOST`에 공인 IP 또는 도메인으로 지정합니다. `auto`는 기기의 LAN 주소를 사용합니다.
 
 ## 상태와 로그
@@ -76,3 +87,17 @@ journalctl --user -u minetogether-agent -f
 ```sh
 curl -fsSL https://raw.githubusercontent.com/pineple/minetogether-agent/main/install.sh | sh -s -- --re-enroll
 ```
+
+## Desktop GUI
+
+Download the GUI archive from Releases and extract it before opening the app.
+
+| Platform | Archive | Open |
+| --- | --- | --- |
+| Apple Silicon (macOS 13+) | `minetogether-desktop-darwin-arm64.zip` | MineTogether Agent.app |
+| Intel (macOS 13+) | `minetogether-desktop-darwin-amd64.zip` | MineTogether Agent.app |
+| Windows x64 | `minetogether-desktop-windows-amd64.zip` | MineTogether.exe |
+
+기본 실행은 Docker Desktop을 사용합니다. macOS에서 Docker를 쓰지 않으려면 위의 네이티브 실행 설정을 적용하세요. Windows는 Docker Desktop이 필요합니다. 메뉴 막대 또는 트레이 아이콘에서 **등록 코드 입력**을 선택해 대시보드 코드를 입력합니다. 기존 기기 등록은 재사용됩니다. Windows 패키지의 두 실행 파일은 같은 폴더에 두세요. 패키지에는 .NET 런타임이 포함됩니다.
+
+The macOS app uses an ad hoc signature and is not notarized. The Windows executables have no Authenticode signature.
