@@ -62,16 +62,16 @@ systemctl --user restart minetogether-agent
 
 ## 네이티브 실행
 
-개인 Agent는 기본적으로 Minecraft 서버를 Docker로 실행합니다. Linux amd64, macOS, Windows x64에서는 `NODE_AGENT_RUNTIME=native`로 호스트 프로세스 실행을 선택할 수 있습니다. OS별 Agent 설정 파일에 값을 추가하고 Agent를 재시작하세요.
+개인 Agent는 기본적으로 Minecraft 서버를 호스트 프로세스로 실행합니다. Docker를 사용하려면 `NODE_AGENT_RUNTIME=docker`를 OS별 Agent 설정 파일에 추가하고 Agent를 재시작하세요.
 
 ```sh
 # Linux
-printf 'NODE_AGENT_RUNTIME=native\n' >> "${XDG_CONFIG_HOME:-$HOME/.config}/minetogether/.env"
+printf 'NODE_AGENT_RUNTIME=docker\n' >> "${XDG_CONFIG_HOME:-$HOME/.config}/minetogether/.env"
 systemctl --user restart minetogether-agent
 
 # macOS
 mkdir -p "$HOME/Library/Application Support/minetogether"
-printf 'NODE_AGENT_RUNTIME=native\n' >> "$HOME/Library/Application Support/minetogether/.env"
+printf 'NODE_AGENT_RUNTIME=docker\n' >> "$HOME/Library/Application Support/minetogether/.env"
 ```
 
 macOS에서는 Agent 앱을 재시작하세요. Windows에서는 PowerShell에서 아래처럼 설정한 뒤 트레이 앱을 재시작합니다.
@@ -79,7 +79,7 @@ macOS에서는 Agent 앱을 재시작하세요. Windows에서는 PowerShell에�
 ```powershell
 $config = Join-Path $env:APPDATA 'minetogether\.env'
 New-Item -ItemType Directory -Force (Split-Path $config) | Out-Null
-Add-Content -Path $config -Value 'NODE_AGENT_RUNTIME=native'
+Add-Content -Path $config -Value 'NODE_AGENT_RUNTIME=docker'
 ```
 
 네이티브 모드는 현재 로그인한 사용자 권한으로 서버와 모드 코드를 실행합니다. Docker 격리는 적용되지 않습니다. 설정을 생략하면 Docker를 사용합니다.
