@@ -1,6 +1,6 @@
 # MineTogether Agent
 
-Linux, macOS, Windows 기기를 MineTogether Agent로 등록합니다. Agent는 일반 사용자 프로세스로 실행되고 Minecraft 서버만 Docker 컨테이너로 실행합니다.
+Linux, macOS, Windows 기기를 MineTogether Agent로 등록합니다. Agent는 일반 사용자 프로세스로 실행됩니다. Minecraft 서버는 기본적으로 Docker 컨테이너에서 실행하며, 지원 플랫폼에서는 네이티브 실행을 선택할 수 있습니다.
 
 ## 빠른 설치
 
@@ -60,16 +60,29 @@ nano "${XDG_CONFIG_HOME:-$HOME/.config}/minetogether/.env"
 systemctl --user restart minetogether-agent
 ```
 
-## macOS 네이티브 실행
+## 네이티브 실행
 
-개인 Agent는 기본적으로 Minecraft 서버를 Docker로 실행합니다. macOS에서는 Docker 대신 호스트 프로세스로 실행하도록 선택할 수 있습니다. `~/Library/Application Support/minetogether/.env`에 아래 설정을 추가한 뒤 Agent를 재시작하세요. 이 설정은 Linux와 Windows에서는 지원되지 않습니다.
+개인 Agent는 기본적으로 Minecraft 서버를 Docker로 실행합니다. Linux amd64, macOS, Windows x64에서는 `NODE_AGENT_RUNTIME=native`로 호스트 프로세스 실행을 선택할 수 있습니다. OS별 Agent 설정 파일에 값을 추가하고 Agent를 재시작하세요.
 
 ```sh
+# Linux
+printf 'NODE_AGENT_RUNTIME=native\n' >> "${XDG_CONFIG_HOME:-$HOME/.config}/minetogether/.env"
+systemctl --user restart minetogether-agent
+
+# macOS
 mkdir -p "$HOME/Library/Application Support/minetogether"
 printf 'NODE_AGENT_RUNTIME=native\n' >> "$HOME/Library/Application Support/minetogether/.env"
 ```
 
-설정을 생략하면 Docker를 사용합니다. 네이티브 모드는 Minecraft 서버 프로세스가 현재 로그인한 사용자 권한으로 직접 실행됩니다.
+macOS에서는 Agent 앱을 재시작하세요. Windows에서는 PowerShell에서 아래처럼 설정한 뒤 트레이 앱을 재시작합니다.
+
+```powershell
+$config = Join-Path $env:APPDATA 'minetogether\.env'
+New-Item -ItemType Directory -Force (Split-Path $config) | Out-Null
+Add-Content -Path $config -Value 'NODE_AGENT_RUNTIME=native'
+```
+
+네이티브 모드는 현재 로그인한 사용자 권한으로 서버와 모드 코드를 실행합니다. Docker 격리는 적용되지 않습니다. 설정을 생략하면 Docker를 사용합니다.
 
 외부 접속용 주소는 `MINECRAFT_PUBLIC_HOST`에 공인 IP 또는 도메인으로 지정합니다. `auto`는 기기의 LAN 주소를 사용합니다.
 
@@ -98,6 +111,6 @@ Download the GUI archive from Releases and extract it before opening the app.
 | Intel (macOS 13+) | `minetogether-desktop-darwin-amd64.zip` | MineTogether Agent.app |
 | Windows x64 | `minetogether-desktop-windows-amd64.zip` | MineTogether.exe |
 
-기본 실행은 Docker Desktop을 사용합니다. macOS에서 Docker를 쓰지 않으려면 위의 네이티브 실행 설정을 적용하세요. Windows는 Docker Desktop이 필요합니다. 메뉴 막대 또는 트레이 아이콘에서 **등록 코드 입력**을 선택해 대시보드 코드를 입력합니다. 기존 기기 등록은 재사용됩니다. Windows 패키지의 두 실행 파일은 같은 폴더에 두세요. 패키지에는 .NET 런타임이 포함됩니다.
+기본 실행은 Docker Desktop을 사용합니다. Docker 없이 실행하려면 위의 네이티브 실행 설정을 적용하세요. 메뉴 막대 또는 트레이 아이콘에서 **등록 코드 입력**을 선택해 대시보드 코드를 입력합니다. 기존 기기 등록은 재사용됩니다. Windows 패키지의 두 실행 파일은 같은 폴더에 두세요. 패키지에는 .NET 런타임이 포함됩니다.
 
 The macOS app uses an ad hoc signature and is not notarized. The Windows executables have no Authenticode signature.
